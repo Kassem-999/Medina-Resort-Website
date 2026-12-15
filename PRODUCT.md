@@ -8,7 +8,7 @@ web
 
 ## Users
 
-Inferred from the request: prospective leisure travelers, couples, and families comparing resort stays in Hammamet. Their job is to understand the resort and its amenities, then contact the property to ask about a stay.
+Inferred from the request: prospective leisure travelers, couples, and families comparing resort stays in Yasmine Hammamet. Their job is to understand the resort and its amenities, then contact the property to ask about a stay.
 
 ## Product Purpose
 
@@ -24,15 +24,15 @@ Visitors may browse in French, English, or Arabic and may use a phone to call th
 
 ## Capabilities and Constraints
 
-Requested content includes rooms, dining, pools, beach access, spa, activities, location, and concierge contact. The project has no live booking inventory, rate source, or inquiry backend. Booking dates and guest counts can be collected for an inquiry, but availability and prices must not be presented as live or confirmed. Policies, room specifications, menus, spa services/prices, and operating schedules remain unverified.
+Requested content includes rooms, dining, pools, beach access, spa, activities, location, and concierge contact. Booking preferences are sent as an inquiry to the configured WhatsApp test number; there is no live booking inventory, rate source, payment, or reservation confirmation. Currency and meal-plan selections are guest preferences, not quoted terms. Policies, room specifications, menus, spa services/prices, and operating schedules remain unverified.
 
 ## Brand Commitments
 
-The property name is Medina Belisaire & Thalasso. The user supplied the address 98, C28, Hammamet, Tunisia, phone 72 244 855, and a Google Maps short link. The user requested a warm Mediterranean/Tunisian resort palette, responsive design, and French, English, and Arabic language switching.
+The property name is Medina Belisaire & Thalasso. The user supplied the address 98, C28, and identified the location as Yasmine Hammamet, Tunisia. The user supplied the contact number 72 244 855, Google Maps links, and a batch of resort photos described as sourced from Google Maps. The user requested a warm Mediterranean/Tunisian resort palette, responsive design, and French, English, and Arabic language switching.
 
 ## Evidence on Hand
 
-Only the facts and references in the user's website brief are available. No official logo, property photography, verified rates, policies, testimonials, or booking integration were supplied; do not fabricate them.
+The user supplied 17 resort photographs; six curated, locally stored photos are mapped by role in `src/app/resort.config.ts`. Their source was described as Google Maps; verify reuse rights before public deployment. No verified rates, policies, testimonials, or live booking integration were supplied; do not fabricate them.
 
 ## Product Principles
 

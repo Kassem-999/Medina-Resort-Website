@@ -10,9 +10,12 @@ import {
   inject,
   signal,
 } from '@angular/core';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { Language, translations } from './translations';
+import { RESORT_CONFIG, RESORT_PHOTOS } from './resort.config';
 
 type RoomType = 'double' | 'superior' | 'family';
+type MealPlan = 'none' | 'breakfast' | 'half-board' | 'full-board' | 'all-inclusive';
 
 function toDateInputValue(date: Date): string {
   const localDate = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
@@ -33,10 +36,22 @@ function addDays(value: string, count: number): string {
 export class App implements AfterViewInit, OnDestroy {
   @ViewChild('bookingDialog') private bookingDialog!: ElementRef<HTMLDialogElement>;
   @ViewChild('roomDialog') private roomDialog!: ElementRef<HTMLDialogElement>;
-  @ViewChild('preparedDialog') private preparedDialog!: ElementRef<HTMLDialogElement>;
-
   private readonly document = inject(DOCUMENT);
+  private readonly sanitizer = inject(DomSanitizer);
   private revealObserver?: IntersectionObserver;
+  private readonly mealPlanTranslationKeys: Record<MealPlan, keyof typeof translations.fr> = {
+    none: 'mealPlanNone',
+    breakfast: 'mealPlanBreakfast',
+    'half-board': 'mealPlanHalfBoard',
+    'full-board': 'mealPlanFullBoard',
+    'all-inclusive': 'mealPlanAllInclusive',
+  };
+
+  readonly photos = RESORT_PHOTOS;
+  readonly config = RESORT_CONFIG;
+  readonly mapEmbedUrl: SafeResourceUrl = this.sanitizer.bypassSecurityTrustResourceUrl(
+    RESORT_CONFIG.mapEmbedUrl,
+  );
   readonly today = toDateInputValue(new Date());
   readonly currentYear = new Date().getFullYear();
   private readonly localeMap: Record<Language, string> = {
@@ -65,9 +80,10 @@ export class App implements AfterViewInit, OnDestroy {
   readonly children = signal(0);
   readonly selectedRoom = signal<RoomType>('double');
   readonly roomDialogCategory = signal<RoomType>('double');
-  readonly preparedMessage = signal('');
   readonly formStatus = signal('');
   readonly newsletterStatus = signal('');
+  readonly bookingWhatsAppUrl = signal('');
+  readonly conciergeWhatsAppUrl = signal('');
 
   get t(): typeof translations.fr {
     return translations[this.language()];
@@ -203,10 +219,10 @@ export class App implements AfterViewInit, OnDestroy {
     const language = this.language();
     this.document.title =
       language === 'en'
-        ? 'Medina Belisaire & Thalasso — Hammamet, Tunisia'
+        ? 'Medina Belisaire & Thalasso — Yasmine Hammamet, Tunisia'
         : language === 'ar'
-          ? 'مدينة بلزاير و تالاسو — الحمامات، تونس'
-          : 'Medina Belisaire & Thalasso — Hammamet, Tunisie';
+          ? 'مدينة بلزاير و تالاسو — ياسمين الحمامات، تونس'
+          : 'Medina Belisaire & Thalasso — Yasmine Hammamet, Tunisie';
     this.document
       .querySelector('meta[name="description"]')
       ?.setAttribute('content', this.t.metaDescription);
@@ -257,6 +273,38 @@ export class App implements AfterViewInit, OnDestroy {
     this.bookingDialog.nativeElement.showModal();
   }
 
+  sendBookingToWhatsApp(event: SubmitEvent): void {
+    event.preventDefault();
+    const form = event.currentTarget as HTMLFormElement;
+    if (!form.reportValidity()) return;
+
+    const values = new FormData(form);
+    const mealPlan = values.get('mealPlan') as MealPlan;
+    const currency = values.get('currency') as string;
+    const email = String(values.get('email') ?? '').trim();
+    const notes = String(values.get('notes') ?? '').trim();
+    const lines = [
+      this.t.whatsappTitle,
+      '',
+      this.t.whatsappDisclaimer,
+      '',
+      `${this.t.whatsappName}: ${String(values.get('name') ?? '').trim()}`,
+      ...(email ? [`${this.t.whatsappEmail}: ${email}`] : []),
+      `${this.t.whatsappCheckin}: ${this.formatDate(this.checkIn())}`,
+      `${this.t.whatsappCheckout}: ${this.formatDate(this.checkOut())}`,
+      `${this.t.whatsappAdults}: ${this.adults()}`,
+      `${this.t.whatsappChildren}: ${this.children()}`,
+      `${this.t.whatsappRoom}: ${this.selectedRoomName}`,
+      `${this.t.whatsappMealPlan}: ${this.t[this.mealPlanTranslationKeys[mealPlan]]}`,
+      `${this.t.whatsappCurrency}: ${currency}`,
+      this.t.whatsappSettlement,
+      `${this.t.whatsappNotes}: ${notes || this.t.whatsappNone}`,
+    ];
+    const url = this.makeWhatsAppUrl(lines.join('\n'));
+    this.bookingWhatsAppUrl.set(url);
+    window.open(url, '_blank', 'noopener,noreferrer');
+  }
+
   clearDateError(event: Event): void {
     (event.target as HTMLInputElement).setCustomValidity('');
   }
@@ -272,20 +320,40 @@ export class App implements AfterViewInit, OnDestroy {
     this.document.getElementById('booking')?.scrollIntoView({ behavior: 'smooth' });
   }
 
-  prepareInquiry(event: SubmitEvent): void {
+  sendContactInquiry(event: SubmitEvent): void {
     event.preventDefault();
     const form = event.currentTarget as HTMLFormElement;
     if (!form.reportValidity()) return;
     const values = new FormData(form);
-    this.preparedMessage.set(
-      `${this.t.nameLabel}: ${values.get('name')}\n${this.t.emailLabel}: ${values.get('email')}\n${this.t.messageLabel}: ${values.get('message')}`,
-    );
+    const email = String(values.get('email') ?? '').trim();
+    const message = [
+      this.t.whatsappContactTitle,
+      '',
+      `${this.t.whatsappName}: ${String(values.get('name') ?? '').trim()}`,
+      `${this.t.whatsappEmail}: ${email}`,
+      `${this.t.messageLabel}: ${String(values.get('message') ?? '').trim()}`,
+    ].join('\n');
+    const url = this.makeWhatsAppUrl(message);
+    this.conciergeWhatsAppUrl.set(url);
     this.formStatus.set(this.t.formPrepared);
-    this.preparedDialog.nativeElement.showModal();
+    window.open(url, '_blank', 'noopener,noreferrer');
   }
 
   submitNewsletter(event: SubmitEvent): void {
     event.preventDefault();
     this.newsletterStatus.set(this.t.newsletterUnavailable);
+  }
+
+  private makeWhatsAppUrl(message: string): string {
+    return `${RESORT_CONFIG.whatsappBaseUrl}/${RESORT_CONFIG.whatsappPhone}?text=${encodeURIComponent(message)}`;
+  }
+
+  private formatDate(value: string): string {
+    const date = new Date(`${value}T12:00:00`);
+    return new Intl.DateTimeFormat(this.localeMap[this.language()], {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    }).format(date);
   }
 }

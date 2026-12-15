@@ -41,7 +41,7 @@
 
 <main id="main">
   <section class="hero" id="top" aria-labelledby="hero-title">
-    <img class="hero-image" src="https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&amp;fit=crop&amp;w=2400&amp;q=88" alt="" fetchpriority="high">
+    <img class="hero-image" [src]="photos.hero" [alt]="t.heroImageAlt" fetchpriority="high" decoding="async">
     <div class="hero-scrim"></div>
     <div class="hero-content">
       <p class="hero-place"><span class="place-dot"></span>{{ t.heroPlace }}</p>
@@ -51,7 +51,6 @@
         <span>{{ t.heroCta }}</span>
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M10 4l6 6-6 6" /></svg>
       </a>
-      <p class="photo-note">{{ t.photoNote }}</p>
     </div>
     <a class="hero-scroll" href="#welcome"><span>{{ t.scrollLabel }}</span><i></i></a>
   </section>
@@ -109,8 +108,7 @@
       <a class="text-link" href="#wellness"><span>{{ t.welcomeLink }}</span><span aria-hidden="true">↗</span></a>
     </div>
     <figure class="welcome-image reveal">
-      <img src="https://images.unsplash.com/photo-1533104816931-20fa691ff6ca?auto=format&amp;fit=crop&amp;w=1200&amp;q=84" [alt]="t.welcomeImageAlt" loading="lazy">
-      <figcaption>{{ t.photoNote }}</figcaption>
+      <img [src]="photos.atmosphere" [alt]="t.welcomeImageAlt" loading="lazy" decoding="async">
       <span class="image-stamp" aria-hidden="true">HAMMAMET</span>
     </figure>
   </section>
@@ -125,8 +123,7 @@
     </div>
     <div class="rooms-layout">
       <article class="room-feature reveal">
-        <img src="https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&amp;fit=crop&amp;w=1400&amp;q=85" [alt]="t.roomFeatureAlt" loading="lazy">
-        <div class="room-feature-caption"><span>{{ t.photoNote }}</span><span class="room-index">01 — 03</span></div>
+        <img [src]="photos.rooms" [alt]="t.roomFeatureAlt" loading="lazy" decoding="async">
       </article>
       <div class="room-list">
         <article class="room-item reveal">
@@ -160,8 +157,7 @@
 
   <section class="dining" id="dining" aria-labelledby="dining-title">
     <div class="dining-photo">
-      <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&amp;fit=crop&amp;w=1600&amp;q=85" [alt]="t.diningImageAlt" loading="lazy">
-      <span class="photo-note dining-photo-note">{{ t.photoNote }}</span>
+      <img [src]="photos.dining" [alt]="t.diningImageAlt" loading="lazy" decoding="async">
     </div>
     <div class="dining-copy">
       <p class="section-coordinate"><span>{{ t.diningCoordinate }}</span><i></i></p>
@@ -184,12 +180,12 @@
     </div>
     <div class="experience-grid">
       <article class="experience-pool reveal">
-        <img src="https://images.unsplash.com/photo-1576013551627-0cc20b96c2a7?auto=format&amp;fit=crop&amp;w=1400&amp;q=84" [alt]="t.poolImageAlt" loading="lazy">
-        <div class="experience-caption"><span>{{ t.poolTitle }}</span><span>{{ t.photoNote }}</span></div>
+        <img [src]="photos.pools" [alt]="t.poolImageAlt" loading="lazy" decoding="async">
+        <div class="experience-caption"><span>{{ t.poolTitle }}</span></div>
       </article>
       <article class="experience-beach reveal">
-        <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&amp;fit=crop&amp;w=1100&amp;q=84" [alt]="t.beachImageAlt" loading="lazy">
-        <div class="experience-caption"><span>{{ t.beachTitle }}</span><span>{{ t.photoNote }}</span></div>
+        <img [src]="photos.beach" [alt]="t.beachImageAlt" loading="lazy" decoding="async">
+        <div class="experience-caption"><span>{{ t.beachTitle }}</span></div>
       </article>
       <article class="experience-spa reveal">
         <div class="spa-mark" aria-hidden="true"><svg viewBox="0 0 90 90"><path d="M45 77V42M27 77h36M29 40c0-11 7-20 16-20s16 9 16 20M20 31c-5 6-5 14 0 20m50-20c5 6 5 14 0 20M34 14c2-7 6-11 11-11s9 4 11 11" /></svg></div>
@@ -213,12 +209,12 @@
       <p>{{ t.locationIntro }}</p>
       <address><span>{{ t.addressLabel }}</span><strong>98, C28<br>{{ t.addressLine }}</strong></address>
       <div class="location-contact"><span>{{ t.phoneLabel }}</span><a href="tel:+21672244855" dir="ltr">+216 72 244 855</a></div>
-      <a class="button button-teal map-link" href="https://maps.app.goo.gl/wTaUy9faA4AncZbm7" target="_blank" rel="noopener noreferrer">
+      <a class="button button-teal map-link" [href]="config.mapUrl" target="_blank" rel="noopener noreferrer">
         <span>{{ t.mapCta }}</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M10 4l6 6-6 6" /></svg>
       </a>
     </div>
     <div class="map-frame reveal">
-      <iframe [title]="t.mapLabel" src="https://maps.google.com/maps?q=Hammamet%2C%20Tunisia&amp;z=12&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      <iframe [title]="t.mapLabel" [src]="mapEmbedUrl" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
       <div class="map-note"><span class="map-pin" aria-hidden="true"></span><span>{{ t.mapLabel }}</span></div>
       <p class="map-disclaimer">{{ t.mapDisclaimer }}</p>
     </div>
@@ -230,15 +226,18 @@
       <h2 id="concierge-title">{{ t.conciergeTitleA }}<br><em>{{ t.conciergeTitleB }}</em></h2>
       <p>{{ t.conciergeIntro }}</p>
     </div>
-    <form class="concierge-form" (submit)="prepareInquiry($event)">
+    <form class="concierge-form" (submit)="sendContactInquiry($event)">
       <label><span>{{ t.nameLabel }}</span><input type="text" name="name" autocomplete="name" required [placeholder]="t.namePlaceholder"></label>
       <label><span>{{ t.emailLabel }}</span><input type="email" name="email" autocomplete="email" required [placeholder]="t.emailPlaceholder"></label>
       <label class="message-field"><span>{{ t.messageLabel }}</span><textarea name="message" rows="3" required [placeholder]="t.messagePlaceholder"></textarea></label>
       <div class="concierge-submit-row">
-        <button type="submit" class="button button-clay"><span>{{ t.prepareInquiry }}</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M10 4l6 6-6 6" /></svg></button>
+        <button type="submit" class="button button-clay"><span>{{ t.contactWhatsApp }}</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M10 4l6 6-6 6" /></svg></button>
         <p class="form-hint">{{ t.formHint }}</p>
       </div>
       <p class="form-status" role="status" aria-live="polite">{{ formStatus() }}</p>
+      @if (conciergeWhatsAppUrl()) {
+        <a class="whatsapp-fallback" [href]="conciergeWhatsAppUrl()" target="_blank" rel="noopener noreferrer">{{ t.whatsappContactFallback }}</a>
+      }
     </form>
   </section>
 </main>
@@ -254,7 +253,7 @@
     </div>
     <div class="footer-links">
       <div><h2>{{ t.footerExplore }}</h2><a href="#rooms">{{ t.navRooms }}</a><a href="#dining">{{ t.navDining }}</a><a href="#wellness">{{ t.navWellness }}</a></div>
-      <div><h2>{{ t.footerUseful }}</h2><a href="#location">{{ t.navLocation }}</a><a href="#booking">{{ t.headerBook }}</a><a href="https://maps.app.goo.gl/wTaUy9faA4AncZbm7" target="_blank" rel="noopener noreferrer">{{ t.footerDirections }}</a></div>
+      <div><h2>{{ t.footerUseful }}</h2><a href="#location">{{ t.navLocation }}</a><a href="#booking">{{ t.headerBook }}</a>      <a [href]="config.mapUrl" target="_blank" rel="noopener noreferrer">{{ t.footerDirections }}</a></div>
     </div>
     <form class="newsletter-form" (submit)="submitNewsletter($event)">
       <label for="newsletter-email">{{ t.newsletterTitle }}</label>
@@ -289,7 +288,45 @@
     <div><dt>{{ t.summaryRoom }}</dt><dd>{{ selectedRoomName }}</dd></div>
   </dl>
   <p class="no-rate-note">{{ t.noRateNote }}</p>
-  <a class="button button-teal dialog-call" href="tel:+21672244855"><span>{{ t.callToConfirm }}</span><span dir="ltr">+216 72 244 855</span></a>
+  <form class="reservation-form" (submit)="sendBookingToWhatsApp($event)">
+    <label class="reservation-field">
+      <span>{{ t.reservationName }}</span>
+      <input type="text" name="name" autocomplete="name" required [placeholder]="t.reservationNamePlaceholder">
+    </label>
+    <label class="reservation-field">
+      <span>{{ t.reservationEmail }}</span>
+      <input type="email" name="email" autocomplete="email" [placeholder]="t.reservationEmailPlaceholder">
+    </label>
+    <label class="reservation-field">
+      <span>{{ t.mealPlanLabel }}</span>
+      <select name="mealPlan">
+        <option value="none">{{ t.mealPlanNone }}</option>
+        <option value="breakfast">{{ t.mealPlanBreakfast }}</option>
+        <option value="half-board">{{ t.mealPlanHalfBoard }}</option>
+        <option value="full-board">{{ t.mealPlanFullBoard }}</option>
+        <option value="all-inclusive">{{ t.mealPlanAllInclusive }}</option>
+      </select>
+    </label>
+    <label class="reservation-field">
+      <span>{{ t.currencyLabel }}</span>
+      <select name="currency">
+        <option value="TND">TND — {{ t.currencyTnd }}</option>
+        <option value="EUR">EUR — {{ t.currencyEur }}</option>
+        <option value="USD">USD — {{ t.currencyUsd }}</option>
+        <option value="GBP">GBP — {{ t.currencyGbp }}</option>
+      </select>
+    </label>
+    <label class="reservation-field reservation-notes">
+      <span>{{ t.reservationNotes }}</span>
+      <textarea name="notes" rows="2" [placeholder]="t.reservationNotesPlaceholder"></textarea>
+    </label>
+    <p class="settlement-note">{{ t.settlementNote }}</p>
+    <button class="button button-teal reservation-submit" type="submit">{{ t.reservationSubmit }}</button>
+    @if (bookingWhatsAppUrl()) {
+      <p class="form-status" role="status" aria-live="polite">{{ t.formPrepared }}</p>
+      <a class="whatsapp-fallback" [href]="bookingWhatsAppUrl()" target="_blank" rel="noopener noreferrer">{{ t.whatsappFallback }}</a>
+    }
+  </form>
 </dialog>
 
 <dialog #roomDialog class="inquiry-dialog room-dialog" aria-labelledby="room-dialog-title" (click)="closeOnBackdrop($event, roomDialog)">
@@ -301,11 +338,3 @@
   <button class="button button-teal" type="button" (click)="chooseRoomFromDialog()">{{ t.dialogBookCta }}</button>
 </dialog>
 
-<dialog #preparedDialog class="inquiry-dialog prepared-dialog" aria-labelledby="prepared-title" (click)="closeOnBackdrop($event, preparedDialog)">
-  <button class="dialog-close" type="button" [attr.aria-label]="t.closeDialog" (click)="closeDialog(preparedDialog)">×</button>
-  <p class="section-coordinate"><span>{{ t.dialogCoordinate }}</span><i></i></p>
-  <h2 id="prepared-title">{{ t.preparedTitle }}</h2>
-  <p>{{ t.preparedCopy }}</p>
-  <pre class="prepared-message">{{ preparedMessage() }}</pre>
-  <a class="button button-teal dialog-call" href="tel:+21672244855"><span>{{ t.callToConfirm }}</span><span dir="ltr">+216 72 244 855</span></a>
-</dialog>
